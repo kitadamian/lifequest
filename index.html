@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LifeQuest – Gra o Wizerunku, Motywacji i Rozwoju</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg2: #111a36;
+    --panel: #162042;
+    --panel2: #1c2a55;
+    --text: #e8ecff;
+    --muted: #9aa3c7;
+    --accent: #7c5cff;
+    --accent2: #22d3ee;
+    --success: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --border: rgba(255,255,255,0.08);
+  }
+  html.light {
+    --bg: #f4f6ff;
+    --bg2: #e9edfb;
+    --panel: #ffffff;
+    --panel2: #f1f3fb;
+    --text: #0b1020;
+    --muted: #4b5578;
+    --accent: #5b3df5;
+    --accent2: #0891b2;
+    --border: rgba(10,20,60,0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  body {
+    background: radial-gradient(1200px 800px at 10% -10%, rgba(124,92,255,0.18), transparent 60%),
+                radial-gradient(900px 600px at 110% 10%, rgba(34,211,238,0.14), transparent 60%),
+                var(--bg);
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+  .panel {
+    background: linear-gradient(180deg, var(--panel), var(--panel2));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px; border-radius: 12px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(124,92,255,0.25); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #5b3df5);
+    color: white; border: none;
+  }
+  .btn-accent {
+    background: linear-gradient(135deg, var(--accent2), #0ea5e9);
+    color: white; border: none;
+  }
+  .btn-ghost { background: transparent; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .stat-bar { height: 10px; border-radius: 999px; background: var(--panel2); overflow: hidden; border: 1px solid var(--border); }
+  .stat-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s ease; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 12px; cursor: pointer;
+    color: var(--muted); font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--panel2); color: var(--text); }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(124,92,255,0.2), rgba(34,211,238,0.15));
+    color: var(--text); border-color: var(--border);
+  }
+  .card { padding: 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--border); }
+  .fade-in { animation: fadeIn 0.35s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none;} }
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(124,92,255,0.4);} 50% { box-shadow: 0 0 0 10px rgba(124,92,255,0);} }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 12px 18px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+  .avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 24px;
+    border: 3px solid var(--panel2);
+  }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .choice {
+    padding: 12px 14px; border-radius: 12px; background: var(--panel2);
+    border: 1px solid var(--border); cursor: pointer; transition: all 0.2s;
+  }
+  .choice:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .choice.correct { border-color: var(--success); background: rgba(34,197,94,0.15); }
+  .choice.wrong { border-color: var(--danger); background: rgba(239,68,68,0.15); }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto;
+  }
+  .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--panel2); color: var(--muted); border: 1px solid var(--border); margin-right: 6px; }
+  .link-card { padding: 14px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--border); transition: all 0.2s; display: block; }
+  .link-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .floating-music {
+    position: fixed; bottom: 20px; right: 20px; z-index: 40;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    color: white; cursor: pointer; box-shadow: 0 10px 30px rgba(124,92,255,0.4);
+    border: none;
+  }
+  @media (max-width: 768px) {
+    .desktop-nav { display: none !important; }
+    .mobile-nav { display: flex !important; }
+  }
+  @media (min-width: 769px) {
+    .mobile-nav { display: none !important; }
+  }
+  .scroll-area { max-height: 60vh; overflow-y: auto; }
+  .scroll-area::-webkit-scrollbar { width: 8px; }
+  .scroll-area::-webkit-scrollbar-thumb { background: var(--panel2); border-radius: 4px; }
+  input, select, textarea {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 10px; width: 100%; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); }
+  .badge-xp {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px;
+  }
+  .scenario-card {
+    padding: 20px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(124,92,255,0.1), rgba(34,211,238,0.08));
+    border: 1px solid var(--border);
+  }
+  .person-bubble {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 12px; border-radius: 12px; background: var(--panel2);
+    border: 1px solid var(--border); cursor: pointer; transition: all 0.2s;
+  }
+  .person-bubble:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .person-bubble.met { opacity: 0.5; }
+  .mini-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-size: 18px;
+  }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="panel p-8 max-w-2xl w-full fade-in">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center gap-2 mb-3">
+        <div class="w-12 h-12 rounded-2xl" style="background: linear-gradient(135deg, var(--accent), var(--accent2));"></div>
+        <span class="text-3xl font-extrabold">LifeQuest</span>
+      </div>
+      <p class="text-sm" style="color: var(--muted);">Gra o wizerunku, motywacji, kontaktach i rozwoju</p>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-semibold mb-2">Twoje imię</label>
+      <input id="playerName" type="text" placeholder="np. Anna" maxlength="20" />
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-semibold mb-2">Kim jesteś?</label>
+      <select id="playerRole">
+        <option value="student">Student / Uczący się</option>
+        <option value="employee">Pracownik etatowy</option>
+        <option value="freelancer">Freelancer / Przedsiębiorca</option>
+        <option value="unemployed">Osoba szukająca pracy</option>
+        <option value="parent">Rodzic / Opiekun</option>
+        <option value="other">Inne</option>
+      </select>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-semibold mb-2">Wybierz cel</label>
+      <div class="grid-cards">
+        <div class="choice" data-goal="image">🎨 Budowa wizerunku</div>
+        <div class="choice" data-goal="motivation">🔥 Motywacja i nawyki</div>
+        <div class="choice" data-goal="network">🤝 Kontakty i networking</div>
+        <div class="choice" data-goal="career">💼 Rozwój kariery</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 justify-between items-center mt-6">
+      <button id="startBtn" class="btn btn-primary pulse">🚀 Rozpocznij przygodę</button>
+      <button id="loadBtn" class="btn btn-ghost" style="display:none;">📂 Wczytaj zapis</button>
+      <button id="themeToggleStart" class="btn btn-ghost">🌓 Motyw</button>
+    </div>
+
+    <div class="mt-6 pt-6 text-center text-xs" style="color: var(--muted); border-top: 1px solid var(--border);">
+      Autor: <a href="https://linktr.ee/kitadamian" target="_blank" style="color: var(--accent2); font-weight:700;">Damian Kita</a>
+      <div class="mt-1">Wersja 1.0 · Grudzień 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GAME -->
+<div id="gameScreen" style="display:none;">
+  <!-- Top bar -->
+  <div class="sticky top-0 z-30" style="background: var(--bg); border-bottom: 1px solid var(--border);">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="avatar" id="topAvatar">?</div>
+        <div>
+          <div class="font-bold" id="topName">Gracz</div>
+          <div class="flex items-center gap-2">
+            <span class="badge-xp">⭐ Poziom <span id="topLevel">1</span></span>
+            <span class="chip">💰 <span id="topCoins">0</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" class="btn btn-ghost" title="Zmień motyw">🌓</button>
+        <button id="saveBtn" class="btn btn-ghost" title="Zapisz">💾</button>
+        <button id="infoBtn" class="btn btn-ghost" title="Informacje">ℹ️</button>
+      </div>
+    </div>
+    <!-- XP bar -->
+    <div class="max-w-7xl mx-auto px-4 pb-3">
+      <div class="stat-bar"><span id="xpBar" style="width: 0%;"></span></div>
+      <div class="text-xs mt-1" style="color: var(--muted);"><span id="xpText">0 / 100 XP</span> · Dzień <span id="dayText">1</span></div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 py-4 grid gap-4" style="grid-template-columns: 260px 1fr;" id="mainGrid">
+    <!-- Desktop nav -->
+    <aside class="panel p-3 desktop-nav" style="height: fit-content; position: sticky; top: 160px;">
+      <div id="desktopNav" class="flex flex-col gap-1"></div>
+    </aside>
+
+    <!-- Content -->
+    <main id="content" class="fade-in"></main>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav fixed bottom-0 left-0 right-0 z-30" style="background: var(--panel); border-top: 1px solid var(--border); padding: 6px;">
+    <div id="mobileNav" class="flex justify-around"></div>
+  </nav>
+</div>
+
+<!-- Floating music button -->
+<button id="musicBtn" class="floating-music" title="Muzyka w tle">🎵</button>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Modal container -->
+<div id="modalContainer"></div>
+
+<script>
+/* ==================== STATE ==================== */
+const DEFAULT_STATE = {
+  name: '',
+  role: 'student',
+  goal: 'image',
+  level: 1,
+  xp: 0,
+  coins: 50,
+  day: 1,
+  stats: {
+    image: 10,        // wizerunek
+    motivation: 10,   // motywacja
+    charisma: 10,     // charyzma / kontakty
+    competence: 10,   // kompetencje
+    wellbeing: 15,    // dobrostan psychiczny
+    network: 5        // sieć kontaktów
+  },
+  contacts: [],
+  achievements: [],
+  dailyDone: [],
+  scenariosDone: [],
+  resourcesViewed: [],
+  theme: 'dark',
+  musicOn: false
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+let currentSection = 'dashboard';
+
+/* ==================== STORAGE ==================== */
+function saveGame() {
+  localStorage.setItem('lifequest_save', JSON.stringify(state));
+  showToast('💾 Gra zapisana!');
+  playSfx('success');
+}
+function loadGame() {
+  const s = localStorage.getItem('lifequest_save');
+  if (s) { state = JSON.parse(s); return true; }
+  return false;
+}
+function hasSave() { return !!localStorage.getItem('lifequest_save'); }
+
+/* ==================== AUDIO ==================== */
+let audioCtx = null;
+let musicNodes = [];
+let musicOn = false;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+function playSfx(type) {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    let freq = 440, dur = 0.15, wave = 'sine';
+    if (type === 'click') { freq = 600; dur = 0.08; wave = 'triangle'; }
+    else if (type === 'success') { freq = 880; dur = 0.25; wave = 'sine'; }
+    else if (type === 'fail') { freq = 220; dur = 0.3; wave = 'sawtooth'; }
+    else if (type === 'levelup') {
+      [523, 659, 784, 1047].forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, now + i*0.1);
+        g.gain.exponentialRampToValueAtTime(0.15, now + i*0.1 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.1 + 0.2);
+        o.start(now + i*0.1); o.stop(now + i*0.1 + 0.25);
+      });
+      return;
+    }
+    osc.type = wave; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.18, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.start(now); osc.stop(now + dur + 0.05);
+  } catch(e) { console.warn('SFX error', e); }
+}
+
+function startMusic() {
+  try {
+    initAudio();
+    if (musicNodes.length) return;
+    // Ambient pad + gentle arpeggio
+    const master = audioCtx.createGain();
+    master.gain.value = 0.08;
+    master.connect(audioCtx.destination);
+
+    // Pad: two detuned oscillators with slow LFO
+    const padFreqs = [174, 220, 261];
+    padFreqs.forEach(f => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.value = 0.5;
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.value = 0.15 + Math.random()*0.2;
+      lfoGain.gain.value = 0.3;
+      lfo.connect(lfoGain); lfoGain.connect(g.gain);
+      o.connect(g); g.connect(master);
+      o.start(); lfo.start();
+      musicNodes.push(o, lfo);
+    });
+
+    // Arpeggio
+    const scale = [261.63, 329.63, 392.00, 523.25, 659.25];
+    let step = 0;
+    const arpInterval = setInterval(() => {
+      if (!musicOn) return;
+      const now = audioCtx.currentTime;
+      const freq = scale[step % scale.length];
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.06, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+      o.connect(g); g.connect(master);
+      o.start(now); o.stop(now + 1.3);
+      step++;
+    }, 900);
+    musicNodes.push({ interval: arpInterval });
+  } catch(e) { console.warn('Music error', e); }
+}
+
+function stopMusic() {
+  musicNodes.forEach(n => {
+    try { if (n.interval) clearInterval(n.interval); else n.stop(); } catch(e){}
+  });
+  musicNodes = [];
+}
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  state.musicOn = musicOn;
+  const btn = document.getElementById('musicBtn');
+  if (musicOn) { startMusic(); btn.textContent = '🎵'; btn.style.background = 'linear-gradient(135deg, var(--accent), var(--accent2))'; }
+  else { stopMusic(); btn.textContent = '🔇'; btn.style.background = 'var(--panel2)'; }
+}
+
+/* ==================== UI HELPERS ==================== */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function openModal(html) {
+  const c = document.getElementById('modalContainer');
+  c.innerHTML = `<div class="modal-bg fade-in"><div class="modal">${html}</div></div>`;
+}
+function closeModal() { document.getElementById('modalContainer').innerHTML = ''; }
+
+function addXP(amount) {
+  state.xp += amount;
+  const needed = state.level * 100;
+  while (state.xp >= needed) {
+    state.xp -= needed;
+    state.level++;
+    state.coins += 50;
+    showToast(`🎉 Poziom ${state.level}! +50 monet`);
+    playSfx('levelup');
+  }
+  updateHUD();
+}
+
+function addStat(stat, amount) {
+  if (!state.stats[stat] && state.stats[stat] !== 0) return;
+  state.stats[stat] = Math.max(0, Math.min(100, state.stats[stat] + amount));
+  updateHUD();
+}
+
+function updateHUD() {
+  document.getElementById('topName').textContent = state.name || 'Gracz';
+  document.getElementById('topAvatar').textContent = (state.name || 'G')[0].toUpperCase();
+  document.getElementById('topLevel').textContent = state.level;
+  document.getElementById('topCoins').textContent = state.coins;
+  const needed = state.level * 100;
+  document.getElementById('xpBar').style.width = (state.xp/needed*100) + '%';
+  document.getElementById('xpText').textContent = `${state.xp} / ${needed} XP`;
+  document.getElementById('dayText').textContent = state.day;
+}
+
+function setTheme(t) {
+  state.theme = t;
+  if (t === 'light') document.documentElement.classList.add('light');
+  else document.documentElement.classList.remove('light');
+}
+function toggleTheme() { setTheme(state.theme === 'dark' ? 'light' : 'dark'); }
+
+/* ==================== NAVIGATION ==================== */
+const SECTIONS = [
+  { id: 'dashboard', icon: '🏠', label: 'Pulpit' },
+  { id: 'image', icon: '🎨', label: 'Wizerunek' },
+  { id: 'motivation', icon: '🔥', label: 'Motywacja' },
+  { id: 'network', icon: '🤝', label: 'Kontakty' },
+  { id: 'career', icon: '💼', label: 'Kariera' },
+  { id: 'wellbeing', icon: '🧠', label: 'Wsparcie' },
+  { id: 'resources', icon: '📚', label: 'Zasoby' },
+  { id: 'tests', icon: '🧪', label: 'Testy' },
+  { id: 'achievements', icon: '🏆', label: 'Sukcesy' }
+];
+
+function renderNav() {
+  const dNav = document.getElementById('desktopNav');
+  const mNav = document.getElementById('mobileNav');
+  dNav.innerHTML = '';
+  mNav.innerHTML = '';
+  SECTIONS.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'nav-item' + (currentSection === s.id ? ' active' : '');
+    el.innerHTML = `<span>${s.icon}</span><span>${s.label}</span>`;
+    el.onclick = () => { currentSection = s.id; renderNav(); renderContent(); playSfx('click'); };
+    dNav.appendChild(el);
+
+    const mel = document.createElement('div');
+    mel.className = 'flex flex-col items-center gap-1 px-2 py-1 rounded-lg cursor-pointer';
+    mel.style.color = currentSection === s.id ? 'var(--accent)' : 'var(--muted)';
+    mel.innerHTML = `<span style="font-size:20px;">${s.icon}</span><span style="font-size:10px;font-weight:600;">${s.label}</span>`;
+    mel.onclick = () => { currentSection = s.id; renderNav(); renderContent(); playSfx('click'); };
+    mNav.appendChild(mel);
+  });
+}
+
+/* ==================== CONTENT RENDERERS ==================== */
+function renderContent() {
+  const c = document.getElementById('content');
+  c.classList.remove('fade-in'); void c.offsetWidth; c.classList.add('fade-in');
+  const fn = {
+    dashboard: renderDashboard,
+    image: renderImage,
+    motivation: renderMotivation,
+    network: renderNetwork,
+    career: renderCareer,
+    wellbeing: renderWellbeing,
+    resources: renderResources,
+    tests: renderTests,
+    achievements: renderAchievements
+  }[currentSection];
+  c.innerHTML = fn();
+  attachContentHandlers();
+}
+
+function statRow(label, key, icon) {
+  const v = state.stats[key];
+  return `
+    <div class="flex items-center gap-3">
+      <span style="width:24px;text-align:center;">${icon}</span>
+      <span class="text-sm font-semibold" style="flex:1;">${label}</span>
+      <span class="text-sm font-bold" style="color: var(--accent2);">${v}</span>
+    </div>
+    <div class="stat-bar mt-1"><span style="width:${v}%;"></span></div>
+  `;
+}
+
+function renderDashboard() {
+  const goalLabel = { image:'Wizerunek', motivation:'Motywacja', network:'Kontakty', career:'Kariera' }[state.goal];
+  const daily = getDailyQuests();
+  const doneCount = daily.filter(q => state.dailyDone.includes(q.id)).length;
+
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <div class="text-xs uppercase tracking-wider" style="color: var(--muted);">Witaj z powrotem</div>
+            <h1 class="text-2xl font-extrabold">${state.name} 👋</h1>
+            <div class="flex gap-2 mt-2 flex-wrap">
+              <span class="chip">🎯 Cel: ${goalLabel}</span>
+              <span class="chip">📅 Dzień ${state.day}</span>
+              <span class="chip">⭐ Poziom ${state.level}</span>
+            </div>
+          </div>
+          <div class="avatar" style="width:80px;height:80px;font-size:32px;">${(state.name||'G')[0].toUpperCase()}</div>
+        </div>
+      </div>
+
+      <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="card">
+          <h3 class="font-bold mb-3">📊 Twoje statystyki</h3>
+          <div class="flex flex-col gap-3">
+            ${statRow('Wizerunek', 'image', '🎨')}
+            ${statRow('Motywacja', 'motivation', '🔥')}
+            ${statRow('Charyzma', 'charisma', '💬')}
+            ${statRow('Kompetencje', 'competence', '🎓')}
+            ${statRow('Dobrostan', 'wellbeing', '🧠')}
+            ${statRow('Sieć kontaktów', 'network', '🌐')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="font-bold mb-3">🎯 Zadania na dziś (${doneCount}/${daily.length})</h3>
+          <div class="flex flex-col gap-2">
+            ${daily.map(q => {
+              const done = state.dailyDone.includes(q.id);
+              return `
+                <div class="choice ${done?'':''}" data-daily="${q.id}" style="${done?'opacity:0.6;':''}">
+                  <div class="flex items-center gap-2">
+                    <span>${done?'✅':'⬜'}</span>
+                    <span class="font-semibold">${q.title}</span>
+                  </div>
+                  <div class="text-xs mt-1" style="color: var(--muted);">${q.desc}</div>
+                  <div class="text-xs mt-1" style="color: var(--accent2);">+${q.xp} XP · ${q.statLabel} +${q.statVal}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <button class="btn btn-accent mt-3 w-full" id="nextDayBtn">🌙 Zakończ dzień</button>
+        </div>
+
+        <div class="card">
+          <h3 class="font-bold mb-3">⚡ Szybkie akcje</h3>
+          <div class="grid gap-2" style="grid-template-columns: 1fr 1fr;">
+            <button class="btn" data-goto="image">🎨 Wizerunek</button>
+            <button class="btn" data-goto="network">🤝 Networking</button>
+            <button class="btn" data-goto="career">💼 Kariera</button>
+            <button class="btn" data-goto="wellbeing">🧠 Wsparcie</button>
+            <button class="btn" data-goto="resources">📚 Zasoby</button>
+            <button class="btn" data-goto="tests">🧪 Testy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">💡 Cytat dnia</h3>
+        <blockquote class="italic" style="color: var(--muted); border-left: 3px solid var(--accent); padding-left: 12px;">
+          "${getQuoteOfDay()}"
+        </blockquote>
+      </div>
+    </div>
+  `;
+}
+
+function getQuoteOfDay() {
+  const quotes = [
+    "Dyscyplina to most między celami a osiągnięciami. – Jim Rohn",
+    "Nie bój się iść powoli, bój się stać w miejscu. – przysłowie chińskie",
+    "Sukces to suma małych wysiłków powtarzanych dzień po dniu. – Robert Collier",
+    "Jedynym sposobem na świetną pracę jest kochać to, co się robi. – Steve Jobs",
+    "Zmiana zaczyna się wtedy, gdy zdecydujesz, że nie chcesz już być tam, gdzie jesteś. – John Maxwell",
+    "Nie czekaj. Czas nigdy nie będzie idealny. – Napoleon Hill",
+    "Największą chwałą nie jest to, że nigdy nie upadamy, ale to, że podnosimy się za każdym razem. – Konfucjusz",
+    "Twoje życie zmienia się wtedy, gdy Ty się zmieniasz. – Brian Tracy"
+  ];
+  const idx = (state.day * 7 + state.level) % quotes.length;
+  return quotes[idx];
+}
+
+function getDailyQuests() {
+  const pool = [
+    { id: 'd1', title: 'Przeczytaj artykuł o wizerunku', desc: 'Odwiedź sekcję Zasoby i przeczytaj jeden artykuł.', xp: 15, stat: 'image', statVal: 2, statLabel: 'Wizerunek' },
+    { id: 'd2', title: 'Wykonaj 10 pompek lub rozciąganie', desc: 'Ruch poprawia nastrój i energię.', xp: 20, stat: 'wellbeing', statVal: 3, statLabel: 'Dobrostan' },
+    { id: 'd3', title: 'Napisz do jednej osoby', desc: 'Wyślij wiadomość do znajomego lub kontaktu biznesowego.', xp: 20, stat: 'network', statVal: 2, statLabel: 'Sieć' },
+    { id: 'd4', title: 'Ucz się 20 minut', desc: 'Przejdź jedną lekcję na Coursera / edX / Khan Academy.', xp: 25, stat: 'competence', statVal: 3, statLabel: 'Kompetencje' },
+    { id: 'd5', title: 'Zapisz 3 rzeczy, za które jesteś wdzięczny', desc: 'Praktyka wdzięczności poprawia dobrostan.', xp: 15, stat: 'wellbeing', statVal: 2, statLabel: 'Dobrostan' },
+    { id: 'd6', title: 'Przygotuj krótkie intro o sobie', desc: '30-sekundowa prezentacja siebie – przydatna w networkingu.', xp: 20, stat: 'charisma', statVal: 2, statLabel: 'Charyzma' },
+    { id: 'd7', title: 'Zaplanuj jutro', desc: 'Spisz 3 priorytety na kolejny dzień.', xp: 15, stat: 'motivation', statVal: 2, statLabel: 'Motywacja' },
+    { id: 'd8', title: 'Technika Pomodoro – 1 cykl', desc: '25 min pracy + 5 min przerwy.', xp: 20, stat: 'motivation', statVal: 3, statLabel: 'Motywacja' }
+  ];
+  // Pick 4 based on day
+  const seed = state.day;
+  const picked = [];
+  for (let i = 0; i < 4; i++) picked.push(pool[(seed + i*2) % pool.length]);
+  return picked;
+}
+
+/* ---------- IMAGE ---------- */
+function renderImage() {
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">🎨 Kreowanie wizerunku</h2>
+        <p style="color: var(--muted);">Wizerunek to nie tylko ubiór – to sposób komunikacji, zachowania i wartości, które przekazujesz. Ćwicz świadome budowanie marki osobistej.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🎭 Scenariusz: Pierwsze wrażenie</h3>
+        <div class="scenario-card">
+          <p class="mb-3">Idziesz na ważne spotkanie zawodowe. Jak się przygotujesz?</p>
+          <div class="flex flex-col gap-2" id="imageScenario">
+            <div class="choice" data-choice="a">a) Strój dopasowany do branży, research rozmówcy, 3 pytania</div>
+            <div class="choice" data-choice="b">b) Najdroższy strój, mówienie głównie o sobie</div>
+            <div class="choice" data-choice="c">c) Dżinsy i T-shirt, brak przygotowania – "jestem sobą"</div>
+            <div class="choice" data-choice="d">d) Spóźnić się 15 minut, żeby "wyglądać na zajętą osobę"</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">📱 Marka osobista online</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Wybierz elementy, które budują wiarygodną markę osobistą:</p>
+        <div class="grid gap-2" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));" id="brandElements">
+          ${['Spójne zdjęcie profilowe', 'Opis wartości', 'Regularne treści merytoryczne', 'Polecenia i referencje', 'Profesjonalny e-mail', 'Aktywność na LinkedIn'].map((el, i) => `
+            <div class="choice" data-brand="${i}">${el}</div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">💬 Komunikacja bez przemocy (NVC)</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Model Marshalla Rosenberga: Obserwacja → Uczucie → Potrzeba → Prośba. Ćwicz to w codziennych rozmowach.</p>
+        <a class="link-card" href="https://www.cnvc.org/" target="_blank">
+          <div class="font-semibold">🌐 Center for Nonviolent Communication (cnvc.org)</div>
+          <div class="text-xs mt-1" style="color: var(--muted);">Oficjalna strona metody NVC</div>
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- MOTIVATION ---------- */
+function renderMotivation() {
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">🔥 Motywacja i nawyki</h2>
+        <p style="color: var(--muted);">Motywacja to mięsień. Buduj ją poprzez małe, powtarzalne działania i świadome projektowanie środowiska.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">⏱️ Timer Pomodoro</h3>
+        <div class="text-center">
+          <div id="pomodoroTime" class="text-6xl font-extrabold" style="color: var(--accent2);">25:00</div>
+          <div class="flex gap-2 justify-center mt-4">
+            <button class="btn btn-primary" id="pomStart">▶ Start</button>
+            <button class="btn" id="pomPause">⏸ Pauza</button>
+            <button class="btn" id="pomReset">↺ Reset</button>
+          </div>
+          <p class="text-xs mt-3" style="color: var(--muted);">25 min pracy → 5 min przerwy. Po 4 cyklach – 15-30 min przerwy.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🎯 Metoda SMART</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Cel powinien być: Specific, Measurable, Achievable, Relevant, Time-bound.</p>
+        <div class="grid gap-2" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
+          ${['S – Konkretny', 'M – Mierzalny', 'A – Osiągalny', 'R – Istotny', 'T – W czasie'].map(x => `
+            <div class="choice" data-smart="1">${x}</div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">📓 Dziennik nawyków</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Zaznacz nawyki, które chcesz dziś wykonać:</p>
+        <div class="flex flex-col gap-2" id="habitTracker">
+          ${['Szklanka wody po przebudzeniu', '10 min ruchu', 'Czytanie 20 min', 'Medytacja / oddech', 'Planowanie dnia', 'Bez telefonu 1h przed snem'].map((h, i) => `
+            <label class="choice flex items-center gap-3">
+              <input type="checkbox" data-habit="${i}" style="width:auto;">
+              <span>${h}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🧭 Ikigai – japońska droga do sensu</h3>
+        <p class="text-sm" style="color: var(--muted);">Cztery kręgi: To, co kochasz × To, w czym jesteś dobry × To, czego świat potrzebuje × To, za co mogą Ci płacić.</p>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- NETWORK ---------- */
+function renderNetwork() {
+  const people = [
+    { id: 'p1', name: 'Mentor', color: '#7c5cff', topic: 'Rozwój kariery', reward: { charisma: 3, network: 2 } },
+    { id: 'p2', name: 'Rekruter', color: '#22d3ee', topic: 'Oferty pracy', reward: { competence: 2, network: 3 } },
+    { id: 'p3', name: 'Przyjaciel', color: '#22c55e', topic: 'Wsparcie emocjonalne', reward: { wellbeing: 3, charisma: 1 } },
+    { id: 'p4', name: 'Klient', color: '#f59e0b', topic: 'Współpraca biznesowa', reward: { image: 2, network: 3 } },
+    { id: 'p5', name: 'Sąsiad', color: '#ef4444', topic: 'Lokalna społeczność', reward: { wellbeing: 2, charisma: 2 } },
+    { id: 'p6', name: 'Ekspert', color: '#a855f7', topic: 'Wiedza branżowa', reward: { competence: 4, network: 1 } }
+  ];
+
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">🤝 Networking i kontakty</h2>
+        <p style="color: var(--muted);">Kliknij w osobę, aby nawiązać rozmowę. Wybierz mądrze – każda relacja buduje Twoją sieć.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🎉 Wydarzenie networkingowe</h3>
+        <div class="grid gap-3" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));" id="networkPeople">
+          ${people.map(p => `
+            <div class="person-bubble ${state.contacts.includes(p.id)?'met':''}" data-person="${p.id}">
+              <div class="mini-avatar" style="background: ${p.color};">${p.name[0]}</div>
+              <div class="font-semibold text-sm">${p.name}</div>
+              <div class="text-xs" style="color: var(--muted);">${p.topic}</div>
+              ${state.contacts.includes(p.id)?'<span class="tag">✅ Spotkany</span>':''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">💡 Zasady networkingu</h3>
+        <ul class="text-sm flex flex-col gap-2" style="color: var(--muted);">
+          <li>✅ Słuchaj więcej niż mówisz (zasada 70/30)</li>
+          <li>✅ Zadawaj otwarte pytania</li>
+          <li>✅ Podążaj po spotkaniu (follow-up w 24-48h)</li>
+          <li>✅ Dawaj wartość zanim poprosisz</li>
+          <li>❌ Nie sprzedawaj od pierwszego spotkania</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🌐 Gdzie szukać grup i forów?</h3>
+        <div class="grid gap-2">
+          <a class="link-card" href="https://www.linkedin.com/groups/" target="_blank">
+            <div class="font-semibold">LinkedIn Groups</div>
+            <div class="text-xs" style="color: var(--muted);">Grupy branżowe – oficjalna platforma LinkedIn</div>
+          </a>
+          <a class="link-card" href="https://www.meetup.com/" target="_blank">
+            <div class="font-semibold">Meetup.com</div>
+            <div class="text-xs" style="color: var(--muted);">Lokalne i online spotkania tematyczne</div>
+          </a>
+          <a class="link-card" href="https://www.reddit.com/r/poland/" target="_blank">
+            <div class="font-semibold">Reddit r/poland i subreddity branżowe</div>
+            <div class="text-xs" style="color: var(--muted);">Fora dyskusyjne – pamiętaj o weryfikacji informacji</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- CAREER ---------- */
+function renderCareer() {
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">💼 Kariera i rozwój zawodowy</h2>
+        <p style="color: var(--muted);">Rozwijaj kompetencje, przygotuj się do rozmów kwalifikacyjnych i korzystaj z darmowych programów.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🎤 Symulator rozmowy kwalifikacyjnej</h3>
+        <div id="interviewArea">
+          <p class="text-sm mb-3" style="color: var(--muted);">Rekruter pyta: „Proszę opowiedzieć o sobie w 2 minutach."</p>
+          <div class="flex flex-col gap-2" id="interviewChoices">
+            <div class="choice" data-int="a">a) Opowiadam całą historię życia od dzieciństwa</div>
+            <div class="choice" data-int="b">b) Krótka struktura: kim jestem → kluczowe doświadczenia → co chcę robić</div>
+            <div class="choice" data-int="c">c) "Nie wiem, co powiedzieć"</div>
+            <div class="choice" data-int="d">d) Pytam najpierw o widełki płacowe</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🎓 Darmowe kursy i szkolenia (zweryfikowane źródła)</h3>
+        <div class="grid gap-2">
+          <a class="link-card" href="https://www.coursera.org/" target="_blank">
+            <div class="font-semibold">Coursera</div>
+            <div class="text-xs" style="color: var(--muted);">Kursy od uczelni i firm – wiele darmowych (tryb "audit")</div>
+          </a>
+          <a class="link-card" href="https://www.edx.org/" target="_blank">
+            <div class="font-semibold">edX</div>
+            <div class="text-xs" style="color: var(--muted);">Kursy MIT, Harvard i innych uczelni – opcje darmowe</div>
+          </a>
+          <a class="link-card" href="https://www.khanacademy.org/" target="_blank">
+            <div class="font-semibold">Khan Academy</div>
+            <div class="text-xs" style="color: var(--muted);">Całkowicie darmowa platforma edukacyjna</div>
+          </a>
+          <a class="link-card" href="https://openlearn.open.edu/" target="_blank">
+            <div class="font-semibold">OpenLearn (Open University)</div>
+            <div class="text-xs" style="color: var(--muted);">Darmowe kursy z certyfikatami</div>
+          </a>
+          <a class="link-card" href="https://ocw.mit.edu/" target="_blank">
+            <div class="font-semibold">MIT OpenCourseWare</div>
+            <div class="text-xs" style="color: var(--muted);">Darmowe materiały dydaktyczne MIT</div>
+          </a>
+          <a class="link-card" href="https://www.parp.gov.pl/" target="_blank">
+            <div class="font-semibold">PARP – Polska Agencja Rozwoju Przedsiębiorczości</div>
+            <div class="text-xs" style="color: var(--muted);">Oficjalne programy szkoleniowe i dotacje</div>
+          </a>
+          <a class="link-card" href="https://www.funduszeeuropejskie.gov.pl/" target="_blank">
+            <div class="font-semibold">Fundusze Europejskie w Polsce</div>
+            <div class="text-xs" style="color: var(--muted);">Oficjalny portal o dofinansowaniach i szkoleniach</div>
+          </a>
+          <a class="link-card" href="https://www.praca.gov.pl/" target="_blank">
+            <div class="font-semibold">Praca.gov.pl</div>
+            <div class="text-xs" style="color: var(--muted);">Oficjalny portal Ministerstwa Rodziny i Polityki Społecznej – szkolenia dla bezrobotnych</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">📝 CV i list motywacyjny</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Kliknij element, aby zdobyć XP za wiedzę:</p>
+        <div class="grid gap-2" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));" id="cvElements">
+          ${['Dopasowanie do oferty', 'Konkretne osiągnięcia (liczby)', 'Słowa kluczowe z ogłoszenia', 'Zdjęcie profesjonalne', 'Maksymalnie 2 strony', 'Bez błędów językowych'].map((el, i) => `
+            <div class="choice" data-cv="${i}">${el}</div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- WELLBEING ---------- */
+function renderWellbeing() {
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">🧠 Wsparcie psychiczne i mentoring</h2>
+        <p style="color: var(--muted);">Jeśli przechodzisz trudny czas – nie musisz być sam. Poniżej zweryfikowane miejsca pomocy.</p>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 class="font-bold mb-3">🆓 Kryzysowe telefony zaufania (bezpłatne, 24/7)</h3>
+        <div class="flex flex-col gap-2">
+          <a class="link-card" href="tel:116123">
+            <div class="font-semibold">📞 116 123 – Kryzysowy Telefon Zaufania dla Dorosłych</div>
+            <div class="text-xs" style="color: var(--muted);">Prowadzony przez IPiPN i Fundację ITAKA. Bezpłatny, czynny 24/7.</div>
+          </a>
+          <a class="link-card" href="tel:116111">
+            <div class="font-semibold">📞 116 111 – Telefon Zaufania dla Dzieci i Młodzieży</div>
+            <div class="text-xs" style="color: var(--muted);">Prowadzony przez Fundację Telefon Zaufania Dzieci i Młodzieży.</div>
+          </a>
+          <a class="link-card" href="tel:224848801">
+            <div class="font-semibold">📞 22 484 88 01 – Antydepresyjny Telefon Zaufania</div>
+            <div class="text-xs" style="color: var(--muted);">Fundacja ITAKA – pomoc dla osób w kryzysie depresyjnym.</div>
+          </a>
+          <a class="link-card" href="tel:226281515">
+            <div class="font-semibold">📞 22 628 15 15 – Telefon Wsparcia po Stracie Bliskich</div>
+            <div class="text-xs" style="color: var(--muted);">Fundacja ITAKA.</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">👥 Gdzie szukać grup wsparcia?</h3>
+        <div class="grid gap-2">
+          <a class="link-card" href="https://www.nfz.gov.pl/" target="_blank">
+            <div class="font-semibold">NFZ – Narodowy Fundusz Zdrowia</div>
+            <div class="text-xs" style="color: var(--muted);">Oficjalny portal – poradnie zdrowia psychicznego</div>
+          </a>
+          <a class="link-card" href="https://www.gov.pl/web/zdrowie" target="_blank">
+            <div class="font-semibold">Gov.pl – Ministerstwo Zdrowia</div>
+            <div class="text-xs" style="color: var(--muted);">Oficjalne programy i informacje o zdrowiu psychicznym</div>
+          </a>
+          <a class="link-card" href="https://www.itaka.org.pl/" target="_blank">
+            <div class="font-semibold">Fundacja ITAKA</div>
+            <div class="text-xs" style="color: var(--muted);">Telefony zaufania i grupy wsparcia</div>
+          </a>
+          <a class="link-card" href="https://www.enel.pl/" target="_blank">
+            <div class="font-semibold">Enel-Sport / programy wellbeing</div>
+            <div class="text-xs" style="color: var(--muted);">Przykładowy pracodawca oferujący wsparcie psychiczne (sprawdź u swojego)</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🧘 Ćwiczenie oddechowe 4-7-8</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Wdech 4 sekundy → zatrzymanie 7 sekund → wydech 8 sekund. Powtórz 4 razy.</p>
+        <button class="btn btn-primary" id="breathBtn">🫁 Rozpocznij ćwiczenie</button>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🎓 Mentoring i coaching – czym się różnią?</h3>
+        <div class="grid gap-2" style="grid-template-columns: 1fr 1fr;">
+          <div class="choice">
+            <div class="font-semibold">🎓 Mentoring</div>
+            <div class="text-xs mt-1" style="color: var(--muted);">Doświadczona osoba dzieli się wiedzą i doświadczeniem.</div>
+          </div>
+          <div class="choice">
+            <div class="font-semibold">🧭 Coaching</div>
+            <div class="text-xs mt-1" style="color: var(--muted);">Pomaga odkryć własne rozwiązania poprzez pytania.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- RESOURCES ---------- */
+function renderResources() {
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">📚 Zweryfikowane zasoby</h2>
+        <p style="color: var(--muted);">Poniżej wyłącznie oficjalne, sprawdzone źródła. W przypadku braku pewności co do aktualności – zaznaczam to wprost.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🏛️ Instytucje publiczne (Polska)</h3>
+        <div class="grid gap-2">
+          <a class="link-card" href="https://www.gov.pl/web/rodzina" target="_blank"><div class="font-semibold">Ministerstwo Rodziny i Polityki Społecznej</div></a>
+          <a class="link-card" href="https://www.gov.pl/web/przedsiębiorczość-rozwój" target="_blank"><div class="font-semibold">Ministerstwo Rozwoju i Technologii</div></a>
+          <a class="link-card" href="https://www.parp.gov.pl/" target="_blank"><div class="font-semibold">PARP – szkolenia i dotacje</div></a>
+          <a class="link-card" href="https://www.praca.gov.pl/" target="_blank"><div class="font-semibold">Praca.gov.pl – urzędy pracy</div></a>
+          <a class="link-card" href="https://www.funduszeeuropejskie.gov.pl/" target="_blank"><div class="font-semibold">Fundusze Europejskie</div></a>
+          <a class="link-card" href="https://ncbr.gov.pl/" target="_blank"><div class="font-semibold">NCBR – Narodowe Centrum Badań i Rozwoju</div></a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🌍 Międzynarodowe platformy edukacyjne</h3>
+        <div class="grid gap-2">
+          <a class="link-card" href="https://www.coursera.org/" target="_blank"><div class="font-semibold">Coursera</div></a>
+          <a class="link-card" href="https://www.edx.org/" target="_blank"><div class="font-semibold">edX</div></a>
+          <a class="link-card" href="https://www.khanacademy.org/" target="_blank"><div class="font-semibold">Khan Academy</div></a>
+          <a class="link-card" href="https://openlearn.open.edu/" target="_blank"><div class="font-semibold">OpenLearn</div></a>
+          <a class="link-card" href="https://ocw.mit.edu/" target="_blank"><div class="font-semibold">MIT OpenCourseWare</div></a>
+          <a class="link-card" href="https://www.futurelearn.com/" target="_blank"><div class="font-semibold">FutureLearn</div></a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">📖 Darmowe publikacje i wykłady</h3>
+        <div class="grid gap-2">
+          <a class="link-card" href="https://www.ted.com/" target="_blank"><div class="font-semibold">TED Talks</div><div class="text-xs" style="color:var(--muted);">Wykłady ekspertów z całego świata</div></a>
+          <a class="link-card" href="https://www.youtube.com/@MIT" target="_blank"><div class="font-semibold">MIT YouTube – oficjalne wykłady</div></a>
+          <a class="link-card" href="https://www.youtube.com/@Harvard" target="_blank"><div class="font-semibold">Harvard YouTube – oficjalne wykłady</div></a>
+          <a class="link-card" href="https://polona.pl/" target="_blank"><div class="font-semibold">Polona.pl – cyfrowa biblioteka narodowa</div></a>
+        </div>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--warn);">
+        <h3 class="font-bold mb-3">⚠️ Uwaga dotycząca źródeł</h3>
+        <p class="text-sm" style="color: var(--muted);">
+          Jako AI nie mam możliwości przeglądania internetu w czasie rzeczywistym. Linki powyżej pochodzą z mojej wiedzy (stan na 2026 r.) i dotyczą instytucji, które istniały w momencie zakończenia mojego treningu.
+          <br><br>
+          <strong>Zawsze weryfikuj aktualność linków</strong> przed ich użyciem – adresy URL lub programy mogły ulec zmianie. W razie wątpliwości skorzystaj z oficjalnej wyszukiwarki gov.pl.
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- TESTS ---------- */
+function renderTests() {
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">🧪 Testy osobowości i psychologiczne</h2>
+        <p style="color: var(--muted);">Poniżej popularne, publicznie dostępne testy. Pamiętaj: testy online mają charakter orientacyjny – profesjonalną diagnozę stawia psycholog.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🧬 Modele osobowości</h3>
+        <div class="grid gap-2">
+          <a class="link-card" href="https://ipip.ori.org/" target="_blank">
+            <div class="font-semibold">IPIP-NEO (Big Five / Wielka Piątka)</div>
+            <div class="text-xs" style="color: var(--muted);">Najbardziej uznany naukowo model osobowości – otwartość, sumienność, ekstrawersja, zgodność, neurotyczność.</div>
+          </a>
+          <a class="link-card" href="https://www.viacharacter.org/" target="_blank">
+            <div class="font-semibold">VIA Character Strengths</div>
+            <div class="text-xs" style="color: var(--muted);">Oficjalny test pozytywnych cech charakteru (VIA Institute on Character).</div>
+          </a>
+          <a class="link-card" href="https://www.16personalities.com/" target="_blank">
+            <div class="font-semibold">16Personalities (MBTI)</div>
+            <div class="text-xs" style="color: var(--muted);">Popularny test oparty na typach Junga – pamiętaj, że MBTI ma ograniczoną wartość naukową.</div>
+          </a>
+          <a class="link-card" href="https://www.assessmentpsychology.com/onlinetests/" target="_blank">
+            <div class="font-semibold">Online Tests – Assessment Psychology</div>
+            <div class="text-xs" style="color: var(--muted);">Zbiór testów psychologicznych z opisami naukowymi.</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">🎯 Mini-test: jaki jest Twój styl uczenia się?</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Zaznacz wszystkie pasujące stwierdzenia:</p>
+        <div class="flex flex-col gap-2" id="learningTest">
+          ${['Lepiej zapamiętuję, gdy widzę (diagramy, tekst)', 'Lepiej zapamiętuję, gdy słucham (podcasty, wykłady)', 'Lepiej zapamiętuję, gdy robię (praktyka)', 'Lepiej zapamiętuję, gdy omawiam z innymi'].map((s, i) => `
+            <label class="choice flex items-center gap-3">
+              <input type="checkbox" data-lt="${i}" style="width:auto;">
+              <span>${s}</span>
+            </label>
+          `).join('')}
+        </div>
+        <button class="btn btn-primary mt-3" id="learningTestBtn">Sprawdź wynik</button>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold mb-3">📝 Mini-test: poziom wypalenia (orientacyjny)</h3>
+        <p class="text-sm mb-3" style="color: var(--muted);">Oceń w skali 1-5 (1 = nigdy, 5 = codziennie):</p>
+        <div class="flex flex-col gap-3" id="burnoutTest">
+          ${['Czuję się wyczerpany/a emocjonalnie', 'Mam wrażenie, że moja praca nie ma sensu', 'Trudno mi się rano zmobilizować', 'Unikam kontaktów z ludźmi'].map((s, i) => `
+            <div>
+              <div class="text-sm mb-1">${s}</div>
+              <div class="flex gap-2">
+                ${[1,2,3,4,5].map(n => `<button class="btn" data-bo="${i}" data-val="${n}" style="flex:1;padding:6px;">${n}</button>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-primary mt-3" id="burnoutTestBtn">Sprawdź wynik</button>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--warn);">
+        <h3 class="font-bold mb-3">⚠️ Ważne</h3>
+        <p class="text-sm" style="color: var(--muted);">
+          Mini-testy w tej grze mają charakter wyłącznie edukacyjny i orientacyjny. Nie zastępują profesjonalnej diagnozy psychologicznej.
+          Jeśli odczuwasz przewlekłe trudności – skontaktuj się z psychologiem lub zadzwoń pod <strong>116 123</strong>.
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- ACHIEVEMENTS ---------- */
+function renderAchievements() {
+  const all = [
+    { id: 'a1', icon: '🌱', title: 'Pierwszy krok', desc: 'Ukończ pierwsze zadanie dzienne', check: () => state.dailyDone.length >= 1 },
+    { id: 'a2', icon: '🎨', title: 'Świadomy wizerunek', desc: 'Osiągnij 30 pkt w wizerunku', check: () => state.stats.image >= 30 },
+    { id: 'a3', icon: '🔥', title: 'Motywacyjny wojownik', desc: 'Osiągnij 30 pkt motywacji', check: () => state.stats.motivation >= 30 },
+    { id: 'a4', icon: '🤝', title: 'Networker', desc: 'Poznaj 3 osoby', check: () => state.contacts.length >= 3 },
+    { id: 'a5', icon: '🎓', title: 'Uczeń', desc: 'Osiągnij 30 pkt kompetencji', check: () => state.stats.competence >= 30 },
+    { id: 'a6', icon: '🧠', title: 'Świadomy siebie', desc: 'Osiągnij 30 pkt dobrostanu', check: () => state.stats.wellbeing >= 30 },
+    { id: 'a7', icon: '💬', title: 'Charyzmatyk', desc: 'Osiągnij 30 pkt charyzmy', check: () => state.stats.charisma >= 30 },
+    { id: 'a8', icon: '⭐', title: 'Poziom 5', desc: 'Osiągnij 5 poziom', check: () => state.level >= 5 },
+    { id: 'a9', icon: '📚', title: 'Badacz', desc: 'Otwórz 5 zasobów', check: () => state.resourcesViewed.length >= 5 },
+    { id: 'a10', icon: '🏆', title: 'Mistrz LifeQuest', desc: 'Osiągnij 70 we wszystkich statystykach', check: () => Object.values(state.stats).every(v => v >= 70) }
+  ];
+
+  return `
+    <div class="grid gap-4">
+      <div class="panel p-5">
+        <h2 class="text-2xl font-extrabold mb-2">🏆 Twoje osiągnięcia</h2>
+        <p style="color: var(--muted);">Zdobywaj odznaki za postępy w grze.</p>
+      </div>
+      <div class="grid-cards">
+        ${all.map(a => {
+          const unlocked = a.check();
+          if (unlocked && !state.achievements.includes(a.id)) state.achievements.push(a.id);
+          return `
+            <div class="card" style="opacity: ${unlocked?1:0.5};">
+              <div class="text-4xl mb-2">${a.icon}</div>
+              <div class="font-bold">${a.title}</div>
+              <div class="text-xs mt-1" style="color: var(--muted);">${a.desc}</div>
+              <div class="mt-2">${unlocked?'<span class="tag" style="background: rgba(34,197,94,0.2); color: var(--success);">✅ Zdobyte</span>':'<span class="tag">🔒 Zablokowane</span>'}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ==================== HANDLERS ==================== */
+function attachContentHandlers() {
+  // Daily quests
+  document.querySelectorAll('[data-daily]').forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.daily;
+      if (state.dailyDone.includes(id)) return;
+      const q = getDailyQuests().find(x => x.id === id);
+      state.dailyDone.push(id);
+      addXP(q.xp);
+      addStat(q.stat, q.statVal);
+      playSfx('success');
+      showToast(`✅ +${q.xp} XP · ${q.statLabel} +${q.statVal}`);
+      renderContent();
+    };
+  });
+
+  // Next day
+  const ndb = document.getElementById('nextDayBtn');
+  if (ndb) ndb.onclick = () => {
+    state.day++;
+    state.dailyDone = [];
+    state.coins += 10;
+    addXP(20);
+    playSfx('success');
+    showToast(`🌅 Nowy dzień ${state.day}! +10 monet`);
+    renderContent();
+  };
+
+  // Quick actions
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.onclick = () => { currentSection = el.dataset.goto; renderNav(); renderContent(); };
+  });
+
+  // Image scenario
+  document.querySelectorAll('#imageScenario .choice').forEach(el => {
+    el.onclick = () => {
+      const c = el.dataset.choice;
+      document.querySelectorAll('#imageScenario .choice').forEach(x => x.classList.remove('correct','wrong'));
+      if (c === 'a') { el.classList.add('correct'); addXP(25); addStat('image', 4); addStat('charisma', 2); playSfx('success'); showToast('🎯 Świetny wybór! +25 XP'); }
+      else { el.classList.add('wrong'); addXP(5); playSfx('fail'); showToast('❌ To nie najlepsza opcja'); }
+    };
+  });
+
+  // Brand elements
+  document.querySelectorAll('[data-brand]').forEach(el => {
+    el.onclick = () => {
+      if (el.classList.contains('correct')) return;
+      el.classList.add('correct');
+      addXP(10); addStat('image', 2);
+      playSfx('click');
+    };
+  });
+
+  // SMART
+  document.querySelectorAll('[data-smart]').forEach(el => {
+    el.onclick = () => {
+      if (el.classList.contains('correct')) return;
+      el.classList.add('correct');
+      addXP(8); addStat('motivation', 2);
+      playSfx('click');
+    };
+  });
+
+  // Habits
+  document.querySelectorAll('[data-habit]').forEach(el => {
+    el.onchange = () => {
+      if (el.checked) { addXP(5); addStat('motivation', 1); addStat('wellbeing', 1); playSfx('click'); }
+    };
+  });
+
+  // Pomodoro
+  let pomTime = 25*60, pomInt = null, pomRunning = false;
+  const pt = document.getElementById('pomodoroTime');
+  const updatePom = () => {
+    if (!pt) return;
+    const m = Math.floor(pomTime/60), s = pomTime%60;
+    pt.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  };
+  const ps = document.getElementById('pomStart');
+  const pp = document.getElementById('pomPause');
+  const pr = document.getElementById('pomReset');
+  if (ps) ps.onclick = () => {
+    if (pomRunning) return;
+    pomRunning = true;
+    pomInt = setInterval(() => {
+      pomTime--;
+      updatePom();
+      if (pomTime <= 0) {
+        clearInterval(pomInt); pomRunning = false;
+        pomTime = 25*60; updatePom();
+        addXP(30); addStat('motivation', 4); addStat('competence', 2);
+        playSfx('levelup');
+        showToast('🎉 Pomodoro ukończone! +30 XP');
+      }
+    }, 1000);
+  };
+  if (pp) pp.onclick = () => { clearInterval(pomInt); pomRunning = false; };
+  if (pr) pr.onclick = () => { clearInterval(pomInt); pomRunning = false; pomTime = 25*60; updatePom(); };
+
+  // Network people
+  document.querySelectorAll('[data-person]').forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.person;
+      if (state.contacts.includes(id)) { showToast('Już spotkałeś tę osobę'); return; }
+      const people = [
+        { id: 'p1', name: 'Mentor', reward: { charisma: 3, network: 2 } },
+        { id: 'p2', name: 'Rekruter', reward: { competence: 2, network: 3 } },
+        { id: 'p3', name: 'Przyjaciel', reward: { wellbeing: 3, charisma: 1 } },
+        { id: 'p4', name: 'Klient', reward: { image: 2, network: 3 } },
+        { id: 'p5', name: 'Sąsiad', reward: { wellbeing: 2, charisma: 2 } },
+        { id: 'p6', name: 'Ekspert', reward: { competence: 4, network: 1 } }
+      ];
+      const p = people.find(x => x.id === id);
+      state.contacts.push(id);
+      Object.entries(p.reward).forEach(([k, v]) => addStat(k, v));
+      addXP(20);
+      playSfx('success');
+      showToast(`🤝 Poznałeś: ${p.name}! +20 XP`);
+      renderContent();
+    };
+  });
+
+  // Interview
+  document.querySelectorAll('[data-int]').forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll('[data-int]').forEach(x => x.classList.remove('correct','wrong'));
+      if (el.dataset.int === 'b') {
+        el.classList.add('correct');
+        addXP(30); addStat('charisma', 4); addStat('image', 2);
+        playSfx('success');
+        showToast('🎤 Idealna odpowiedź! +30 XP');
+      } else {
+        el.classList.add('wrong');
+        addXP(5);
+        playSfx('fail');
+      }
+    };
+  });
+
+  // CV elements
+  document.querySelectorAll('[data-cv]').forEach(el => {
+    el.onclick = () => {
+      if (el.classList.contains('correct')) return;
+      el.classList.add('correct');
+      addXP(8); addStat('competence', 2); addStat('image', 1);
+      playSfx('click');
+    };
+  });
+
+  // Breathing exercise
+  const bb = document.getElementById('breathBtn');
+  if (bb) bb.onclick = () => {
+    openModal(`
+      <h3 class="text-xl font-bold mb-4">🫁 Ćwiczenie 4-7-8</h3>
+      <div class="text-center">
+        <div id="breathPhase" class="text-3xl font-extrabold mb-4" style="color: var(--accent2);">Przygotuj się...</div>
+        <div id="breathTimer" class="text-6xl font-extrabold">3</div>
+        <button class="btn btn-ghost mt-4" onclick="document.getElementById('modalContainer').innerHTML=''">Zakończ</button>
+      </div>
+    `);
+    const phases = [
+      { t: 'Wdech', d: 4, c: 'var(--accent)' },
+      { t: 'Zatrzymaj', d: 7, c: 'var(--warn)' },
+      { t: 'Wydech', d: 8, c: 'var(--accent2)' }
+    ];
+    let phase = 0, count = 3;
+    const bp = document.getElementById('breathPhase');
+    const bt = document.getElementById('breathTimer');
+    const run = () => {
+      if (phase >= 4*3) {
+        addXP(25); addStat('wellbeing', 5);
+        playSfx('success');
+        showToast('🧘 Ćwiczenie ukończone! +25 XP');
+        closeModal();
+        return;
+      }
+      const p = phases[phase % 3];
+      bp.textContent = p.t; bp.style.color = p.c;
+      bt.textContent = count;
+      count--;
+      if (count < 0) { count = p.d - 1; phase++; }
+      setTimeout(run, 1000);
+    };
+    setTimeout(run, 1000);
+  };
+
+  // Learning test
+  const ltb = document.getElementById('learningTestBtn');
+  if (ltb) ltb.onclick = () => {
+    const checked = [...document.querySelectorAll('[data-lt]:checked')].map(x => +x.dataset.lt);
+    let result = '';
+    if (checked.includes(0)) result += '👁️ Wizualny ';
+    if (checked.includes(1)) result += '👂 Słuchowy ';
+    if (checked.includes(2)) result += '✋ Kinestetyczny ';
+    if (checked.includes(3)) result += '🗣️ Społeczny ';
+    if (!result) result = 'Nie zaznaczono nic – spróbuj ponownie';
+    openModal(`
+      <h3 class="text-xl font-bold mb-3">🎯 Twój styl uczenia się</h3>
+      <p class="mb-3">${result}</p>
+      <p class="text-sm" style="color: var(--muted);">To orientacyjna wskazówka. Najlepiej łączyć różne style.</p>
+      <button class="btn btn-primary mt-4" onclick="closeModal()">Zamknij</button>
+    `);
+    addXP(15); addStat('competence', 2);
+  };
+
+  // Burnout test
+  const boAnswers = {};
+  document.querySelectorAll('[data-bo]').forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll(`[data-bo="${el.dataset.bo}"]`).forEach(x => x.style.background = '');
+      el.style.background = 'var(--accent)'; el.style.color = 'white';
+      boAnswers[el.dataset.bo] = +el.dataset.val;
+    };
+  });
+  const bob = document.getElementById('burnoutTestBtn');
+  if (bob) bob.onclick = () => {
+    if (Object.keys(boAnswers).length < 4) { showToast('Oceń wszystkie stwierdzenia'); return; }
+    const sum = Object.values(boAnswers).reduce((a,b)=>a+b,0);
+    let level = '', color = '';
+    if (sum <= 8) { level = '✅ Niskie ryzyko wypalenia'; color = 'var(--success)'; }
+    else if (sum <= 14) { level = '⚠️ Umiarkowane ryzyko'; color = 'var(--warn)'; }
+    else { level = '🚨 Wysokie ryzyko – rozważ wsparcie specjalisty'; color = 'var(--danger)'; }
+    openModal(`
+      <h3 class="text-xl font-bold mb-3">📊 Wynik: ${sum}/20</h3>
+      <p class="mb-3" style="color: ${color}; font-weight:700;">${level}</p>
+      <p class="text-sm" style="color: var(--muted);">To orientacyjny wynik. Jeśli odczuwasz trudności – skontaktuj się z psychologiem lub zadzwoń pod 116 123.</p>
+      <button class="btn btn-primary mt-4" onclick="closeModal()">Zamknij</button>
+    `);
+    addXP(15); addStat('wellbeing', 2);
+  };
+}
+
+/* ==================== INFO MODAL ==================== */
+function showInfo() {
+  openModal(`
+    <h2 class="text-2xl font-extrabold mb-2">ℹ️ O grze LifeQuest</h2>
+    <p class="text-sm mb-3" style="color: var(--muted);">
+      LifeQuest to przeglądarkowa gra edukacyjno-rozrywkowa o kreowaniu wizerunku, motywacji, nawiązywaniu kontaktów i rozwoju osobistym.
+    </p>
+    <h3 class="font-bold mt-3 mb-2">🎯 Dla kogo?</h3>
+    <p class="text-sm mb-3" style="color: var(--muted);">
+      Dla osób w różnym wieku – szczególnie tych, które szukają motywacji, są przepracowane, bezrobotne lub chcą podnieść swoje kompetencje.
+    </p>
+    <h3 class="font-bold mt-3 mb-2">🎮 Jak grać?</h3>
+    <ul class="text-sm flex flex-col gap-1 mb-3" style="color: var(--muted);">
+      <li>• Wykonuj zadania dzienne, aby zdobywać XP i podnosić statystyki</li>
+      <li>• Rozgrywaj scenariusze i mini-gry</li>
+      <li>• Odkrywaj zweryfikowane zasoby edukacyjne</li>
+      <li>• Zdobywaj osiągnięcia</li>
+      <li>• Zapisuj postęp przyciskiem 💾</li>
+    </ul>
+    <h3 class="font-bold mt-3 mb-2">👤 Autor</h3>
+    <p class="text-sm mb-3">
+      <strong>Damian Kita</strong><br>
+      <a href="https://linktr.ee/kitadamian" target="_blank" style="color: var(--accent2);">linktr.ee/kitadamian</a>
+    </p>
+    <h3 class="font-bold mt-3 mb-2">⚠️ Zastrzeżenie</h3>
+    <p class="text-xs mb-3" style="color: var(--muted);">
+      Gra ma charakter edukacyjny i rozrywkowy. Nie zastępuje profesjonalnej porady psychologicznej, prawnej czy finansowej.
+      Linki zewnętrzne były aktualne w momencie tworzenia gry (2026) – zawsze weryfikuj ich aktualność.
+    </p>
+    <button class="btn btn-primary" onclick="closeModal()">Zamknij</button>
+  `);
+}
+
+/* ==================== INIT ==================== */
+function startGame() {
+  const name = document.getElementById('playerName').value.trim() || 'Gracz';
+  const role = document.getElementById('playerRole').value;
+  const goalEl = document.querySelector('.choice[data-goal].correct');
+  const goal = goalEl ? goalEl.dataset.goal : 'image';
+  state.name = name; state.role = role; state.goal = goal;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'block';
+  setTheme(state.theme);
+  updateHUD();
+  renderNav();
+  renderContent();
+}
+
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('loadBtn').onclick = () => {
+  if (loadGame()) {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    setTheme(state.theme);
+    updateHUD();
+    renderNav();
+    renderContent();
+    showToast('📂 Wczytano zapis');
+  }
+};
+document.getElementById('themeToggleStart').onclick = () => {
+  const isLight = document.documentElement.classList.contains('light');
+  setTheme(isLight ? 'dark' : 'light');
+};
+document.getElementById('themeToggle').onclick = toggleTheme;
+document.getElementById('saveBtn').onclick = saveGame;
+document.getElementById('infoBtn').onclick = showInfo;
+document.getElementById('musicBtn').onclick = () => { initAudio(); toggleMusic(); };
+
+// Goal selection
+document.querySelectorAll('[data-goal]').forEach(el => {
+  el.onclick = () => {
+    document.querySelectorAll('[data-goal]').forEach(x => x.classList.remove('correct'));
+    el.classList.add('correct');
+  };
+});
+// default
+document.querySelector('[data-goal="image"]').classList.add('correct');
+
+// Load button visibility
+if (hasSave()) document.getElementById('loadBtn').style.display = 'inline-flex';
+
+// Responsive grid fix
+function fixGrid() {
+  const g = document.getElementById('mainGrid');
+  if (!g) return;
+  if (window.innerWidth < 768) g.style.gridTemplateColumns = '1fr';
+  else g.style.gridTemplateColumns = '260px 1fr';
+}
+window.addEventListener('resize', fixGrid);
+fixGrid();
+
+// Auto-save on unload
+window.addEventListener('beforeunload', () => {
+  if (state.name) localStorage.setItem('lifequest_save', JSON.stringify(state));
+});
+</script>
+
+</body>
+</html>
